@@ -655,6 +655,6 @@ mod tests {
             .unwrap();
         }
         let results = s.list_recent(3).unwrap();
-        assert_eq!(results.len(), 5);
+        assert_eq!(results.len(), 3);
     }
 }
