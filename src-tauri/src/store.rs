@@ -1,3 +1,4 @@
+use std::io::{BufWriter, Write};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -441,13 +442,16 @@ impl Store {
             ))
         })?;
 
-        let mut csv =
-            String::from("id,query_text,cluster,database,source,first_seen_at,last_seen_at\n");
+        let file = std::fs::File::create(dest_path)?;
+        let mut writer = BufWriter::new(file);
+        writeln!(writer, "id,query_text,cluster,database,source,first_seen_at,last_seen_at")?;
+
         let mut count = 0;
         for row in rows {
             let (id, query_text, cluster, database, source, first_seen, last_seen) = row.unwrap();
-            csv.push_str(&format!(
-                "{},{},{},{},{},{},{}\n",
+            writeln!(
+                writer,
+                "{},{},{},{},{},{},{}",
                 id,
                 query_text,
                 cluster.unwrap_or_default(),
@@ -455,11 +459,11 @@ impl Store {
                 source,
                 first_seen,
                 last_seen,
-            ));
+            )?;
             count += 1;
         }
 
-        std::fs::write(dest_path, csv)?;
+        writer.flush()?;
         Ok(count)
     }
 }
